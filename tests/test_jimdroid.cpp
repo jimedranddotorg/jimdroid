@@ -50,6 +50,7 @@
 #include "jimdroid/sleep_inhibitor.hpp"
 #include "jimdroid/snapshot_manager.hpp"
 #include "jimdroid/upgrader.hpp"
+#include "jimdroid/web_server.hpp"
 #include "jimdroid/wifi_bridge.hpp"
 #include "jimdroid/window_policy.hpp"
 
@@ -1052,6 +1053,50 @@ int test_snapshots_wifi_nested_ratelimit_and_sm() {
     return 0;
 }
 
+int test_webui_api_actions() {
+    using namespace jimdroid;
+    namespace fs = std::filesystem;
+    const fs::path tmp = fs::temp_directory_path() / ("jimdroid-web-" + std::to_string(::getpid()));
+    std::error_code ec;
+    fs::remove_all(tmp, ec);
+
+    WebServer web(GlobalConfig{}, tmp.string());
+    int status = 0;
+
+    const std::string html = WebServer::build_dashboard_html();
+    CHECK(html.find("data-theme=\"suse\"") != std::string::npos);
+    CHECK(html.find("data-theme=\"suse-mono\"") != std::string::npos);
+    CHECK(html.find("SUSE Mono") != std::string::npos);
+    CHECK(html.find("view-overview") != std::string::npos);
+    CHECK(html.find("view-instances") != std::string::npos);
+    CHECK(html.find("view-bridges") != std::string::npos);
+    CHECK(html.find("view-network") != std::string::npos);
+    CHECK(html.find("view-host") != std::string::npos);
+    CHECK(html.find("view-providers") != std::string::npos);
+
+    CHECK(web.handle_api_request("GET", "/api/status", status).find("\"version\":") != std::string::npos && status == 200);
+    CHECK(web.handle_api_request("GET", "/api/doctor", status).find("\"checks\":[") != std::string::npos && status == 200);
+    CHECK(web.handle_api_request("GET", "/api/bridges", status).find("\"bridges\":[") != std::string::npos && status == 200);
+    CHECK(web.handle_api_request("GET", "/api/nested", status).find("\"nested_ready\":") != std::string::npos && status == 200);
+
+    const std::string created = web.handle_api_request(
+        "POST", "/api/instances/create?id=web1&backend=compat&form_factor=wear&provider=jimdroid", status);
+    CHECK(status == 200 && created.find("\"created\":\"web1\"") != std::string::npos);
+
+    const std::string bad = web.handle_api_request("POST", "/api/instances/create?id=../bad", status);
+    CHECK(status == 400 && bad.find("\"ok\":false") != std::string::npos);
+
+    const std::string listed = web.handle_api_request("GET", "/api/instances", status);
+    CHECK(status == 200 && listed.find("\"web1\"") != std::string::npos && listed.find("\"5005\"") == std::string::npos);
+    CHECK(listed.find("5005") != std::string::npos);
+
+    const std::string removed = web.handle_api_request("POST", "/api/instances/remove?id=web1", status);
+    CHECK(status == 200 && removed.find("\"removed\":\"web1\"") != std::string::npos);
+
+    fs::remove_all(tmp, ec);
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -1074,6 +1119,7 @@ int main() {
     if (test_dns_server_binder_server_and_docker_coexist() != 0) return 1;
     if (test_dhcp_registrar_boot_compat_and_clipboard() != 0) return 1;
     if (test_snapshots_wifi_nested_ratelimit_and_sm() != 0) return 1;
+    if (test_webui_api_actions() != 0) return 1;
     if (test_control_server_unix_roundtrip() != 0) return 1;
     std::cout << "All tests passed (" << g_passed << " checks)\n";
     return 0;

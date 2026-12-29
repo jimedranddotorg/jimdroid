@@ -1,0 +1,18 @@
+Source: jimdroid
+Section: misc
+Priority: optional
+Maintainer: Jimdroid Maintainers <dev@jimedrand.org>
+Build-Depends: debhelper-compat (= 13), cmake (>= 3.20), g++, pkg-config, libdbus-1-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/jimedranddotorg/jimdroid
+Vcs-Git: https://github.com/jimedranddotorg/jimdroid.git
+
+Package: jimdroid
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: lxc, nftables, adb
+Description: C++20/23 Android runtime for GNU/Linux
+ Clean-room Android container runtime supporting LXC (with Docker coexistence
+ rules), systemd-nspawn (systemd hosts only), a parallel compat backend,
+ Minder and kernel binder/binderfs IPC, an embedded Cockpit-style WebUI, and
+ a zero-dependency TUI.

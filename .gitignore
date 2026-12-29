@@ -2,7 +2,7 @@
 build/
 build-*/
 dist/
-debian
+/debian
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake

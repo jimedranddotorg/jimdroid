@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+%:
+	dh $@ --buildsystem=cmake --builddirectory=build
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DJIMDROID_ENABLE_GTK=OFF \
+		-DJIMDROID_ENABLE_QT=OFF \
+		-DJIMDROID_ENABLE_WEBUI=ON \
+		-DJIMDROID_BUILD_TESTS=ON
+
+override_dh_auto_install:
+	make install BUILD_DIR=build PREFIX=/usr DESTDIR=$(CURDIR)/debian/jimdroid

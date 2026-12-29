@@ -15,11 +15,35 @@ Jimdroid keeps mandatory dependencies deliberately small:
   - Qt6 Widgets (`-DJIMDROID_ENABLE_QT=ON`) for KDE (`jimdroid-gui`).
 - **Runtime tools (used when needed):** `lxc-start`/`lxc-stop`/`lxc-info`, `systemd-nspawn` (systemd hosts only), `adb`, `curl`, `wl-clipboard` or `xclip`.
 
-> **Packaging note:** We prioritize native distribution packages (Arch, Debian/Ubuntu, Fedora/openSUSE, Alpine, Void Linux) and plan an Inno-like `.run` installer for generic Linux. We do **not** adopt Flatpak or AppImage for the daemon.
+> **Packaging note:** We ship native distribution packaging recipes (Arch, Debian/Ubuntu, Fedora/openSUSE/universal RPM, Nix, Alpine, Void Linux, Gentoo) and a self-extracting `.run` installer for generic Linux under [packaging/](../packaging/README.md). We do **not** adopt Flatpak or AppImage for the daemon.
 
 ## Build from Source
 
-### Headless / Minimal Build (No GUI Toolkits)
+### Using the Makefile (Quickest)
+
+```bash
+git clone https://github.com/jimedranddotorg/jimdroid.git
+cd jimdroid
+make help
+make headless          # daemon, CLI, TUI, and WebUI
+make gui               # adds GTK4/libadwaita + Qt6 GUIs
+make test              # runs ctest unit tests
+make install PREFIX=/usr DESTDIR=/tmp/stage
+```
+
+For native packages or the generic Linux installer:
+
+```bash
+make pkg-run           # builds self-extracting .run installer
+make pkg-rpm           # universal RPM (also: pkg-rpm-fedora, pkg-rpm-opensuse)
+make pkg-deb           # Debian/Ubuntu .deb
+make pkg-arch          # Arch Linux PKGBUILD
+make pkg-nix           # Nix flake
+```
+
+### Using CMake Directly
+
+#### Headless / Minimal Build (No GUI Toolkits)
 
 ```bash
 git clone https://github.com/jimedranddotorg/jimdroid.git
@@ -29,7 +53,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-### Full Build (with GTK4/libadwaita and Qt6 GUIs)
+#### Full Build (with GTK4/libadwaita and Qt6 GUIs)
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DJIMDROID_ENABLE_GTK=ON -DJIMDROID_ENABLE_QT=ON

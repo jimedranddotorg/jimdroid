@@ -27,3 +27,10 @@ We welcome LLM-assisted commits, as long as a human stays genuinely responsible 
 - Keep diffs clean, readable, and focused.
 
 If a PR looks rushed or broken, we'll ask for a revision rather than merging it and hoping for the best.
+
+## Reusable `skills.sh` Policies
+
+Both policies are published as standalone AgentSkills you can reuse in any project:
+
+- [jims-rolling-release](../skills/jims-rolling-release/SKILL.md) — `yymmdd-<6commitcode>` (and tiered `<tier>-yymmdd-<6commitcode>`) versioning for CMake, Makefile, shell, CI, and packaging.
+- [little-meat-proxy](../skills/little-meat-proxy/SKILL.md) — global LMP review policy keeping LLMs and human critical thinking working together.

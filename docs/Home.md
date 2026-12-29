@@ -24,6 +24,8 @@ Jimdroid is licensed under **GPL-2.0-or-later** and uses rolling release version
 
 - [Troubleshooting & Known Issues](Troubleshooting.md) — dual GPUs, BTRFS/`systemd-homed` ACLs, AppArmor, high-refresh stalls, and collecting bug reports.
 - [Rolling Release Policy](Rolling-Release.md) — version tags and our Little Meat Proxy (LMP) quality standard.
+- [Packaging Recipes](../packaging/README.md) — native RPM (universal/Fedora/openSUSE), DEB, Arch, Nix, Void, Alpine, Gentoo, and `.run` installer.
+- [AgentSkills (`skills.sh`)](../skills/README.md) — 112 dedicated Jimdroid skills, including `jims-rolling-release` and `little-meat-proxy`.
 
 ## Picking a Frontend
 

@@ -32,7 +32,9 @@ This document tracks what is already working in Jimdroid, what is still being wi
 - [x] Zero-dependency ANSI/`termios` TUI (`jimdroid-tui`).
 - [x] Native GNOME GUI (`jimdroid-gtk`, GTK4 / libadwaita).
 - [x] Native KDE GUI (`jimdroid-gui`, Qt6 Widgets).
-- [x] Initial Wiki/docs pages under `docs/`.
+- [x] Initial Wiki/docs pages under `docs/`, plus GitHub Pages (`.github/workflows/pages.yml`) and live GitHub Wiki.
+- [x] Root `Makefile` and native packaging recipes under `packaging/` (universal/Fedora/openSUSE RPM, DEB, Arch `PKGBUILD`, Nix flake, Void `xbps-src`, Alpine `APKBUILD`, Gentoo `.ebuild`, and self-extracting `.run` installer).
+- [x] 112 dedicated AgentSkills for `skills.sh` under `skills/` (including reusable `jims-rolling-release` and `little-meat-proxy`).
 
 ### Milestone 3 — End-to-End Runtime Bring-Up (Next)
 - [ ] Live root test booting a real LineageOS/Waydroid `system.img` + `vendor.img` via `lxc-start` and `systemd-nspawn` to `sys.boot_completed=1`.
@@ -40,8 +42,7 @@ This document tracks what is already working in Jimdroid, what is still being wi
 - [ ] Wayland `wl_proxy` window presenter matching `TID:<task>#...` layers for per-app desktop windows.
 - [ ] Full `compat` APK execution with ART/`dex2oat` and SDL3/EGL windowing.
 - [ ] WebRTC low-latency streaming embedded in the Cockpit WebUI.
-- [ ] Native packaging recipes (Arch PKGBUILD, Debian/Ubuntu, Fedora/openSUSE RPM, Alpine APK, Void XBPS) and Inno-like `.run` installer for generic Linux.
 
 ## Companion Project: UAS (`jimedranddotorg/uas`)
 
-UAS lives in its own repository (`$HOME/Git/uas`) and aims to build universal Android images from **API 20 (Android 4.4 KitKat)** through **API 36+** with `vanilla-foss` (F-Droid + Privileged Extension by default), `microg`, and `gapps-ready` flavors across `pc`, `phone`, `tablet`, `tv`, `automotive`, `wear` (`600x600`), and `xr` (`1280x720`).
+UAS lives in its own repository (`https://github.com/jimedranddotorg/uas`, [Docs](https://jimedranddotorg.github.io/uas/), [Wiki](https://github.com/jimedranddotorg/uas/wiki)) and prepares universal Android images from **API 20 (Android 4.4 KitKat)** through **API 37 (Android 17, `lineage-24.0`)** with `vanilla-foss` (F-Droid + Privileged Extension by default), `microg`, and `gapps-ready` flavors across `pc`, `phone`, `tablet`, `tv`, `automotive`, `wear` (`600x600`), and `xr` (`1280x720`). It includes a low-storage one-by-one build mode, `mke2fs`/`e2fsck` ext4 (+ optional `--sparse`) `system.img`/`vendor.img` output, `waydroid-atv` VINTF/TV/Automotive references, and 112 matching `skills.sh` skills.

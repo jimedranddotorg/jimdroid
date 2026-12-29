@@ -63,7 +63,16 @@ make pkg-run           # builds self-extracting .run installer
 
 Packaging recipes live under [packaging/](packaging/README.md): **RPM** (universal, Fedora, openSUSE), **DEB** (Debian/Ubuntu), **Arch** (`PKGBUILD`), **Nix** (`flake.nix`), **Void** (`xbps-src`), **Alpine** (`APKBUILD`), **Gentoo** (`.ebuild`), and the self-extracting **`.run`** installer.
 
-For full walkthroughs, see [docs/Home.md](docs/Home.md) and [docs/Install.md](docs/Install.md).
+## AgentSkills (`skills.sh`) & Companion Repo
+
+Jimdroid ships **112 dedicated AgentSkills** under [skills/](skills/README.md) (including reusable [jims-rolling-release](skills/jims-rolling-release/SKILL.md) and [little-meat-proxy](skills/little-meat-proxy/SKILL.md)):
+
+```bash
+npx skills add jimedranddotorg/jimdroid
+npx skills add jimedranddotorg/uas
+```
+
+For full walkthroughs, see [docs/Home.md](docs/Home.md), [docs/Install.md](docs/Install.md), the [GitHub Wiki](https://github.com/jimedranddotorg/jimdroid/wiki), and companion repo [jimedranddotorg/uas](https://github.com/jimedranddotorg/uas).
 
 ## Current Status (Honest Snapshot)
 

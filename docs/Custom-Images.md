@@ -44,11 +44,14 @@ vendor_sha256 = ""
 binder_mode = "auto"
 ```
 
-Jimdroid validates that `api_level >= 20` (Android 4.4 KitKat and newer). You can generate one directly from the UAS repo:
+Jimdroid validates that `api_level >= 20` (Android 4.4 KitKat through Android 17 / API 37). You can generate manifests—and verified ext4/sparse `system.img` & `vendor.img` overlay images (or full rootfs images with `--system-dir`/`--vendor-dir`)—directly from the [UAS repo](https://github.com/jimedranddotorg/uas) ([Docs](https://jimedranddotorg.github.io/uas/), [Wiki](https://github.com/jimedranddotorg/uas/wiki)):
 
 ```bash
 /path/to/uas/scripts/uas-build --api 34 --flavor vanilla-foss --target pc --arch x86_64 --emit-manifest --out out
+/path/to/uas/scripts/uas-build --api 37 --flavor vanilla-foss --target tv --arch x86_64 --sparse --min-free-gb 0 --step all --out out-api37
 ```
+
+UAS covers **API 20–37** (`lineage-14.1` through `lineage-23.0` and `lineage-24.0`), VINTF FCM levels `7`/`8`/`202404`/`202504`/`202604`, a low-storage one-by-one build mode, and optional `tv` and `automotive` HAL metadata from `waydroid-atv/android_hardware_interfaces`.
 
 ## Verifying, Mounting & Planning a Boot
 

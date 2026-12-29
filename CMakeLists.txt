@@ -79,6 +79,7 @@ add_library(jimdroid_core STATIC
     src/daemon/notification_bridge.cpp
     src/daemon/clipboard_bridge.cpp
     src/daemon/hardware_bridges.cpp
+    src/daemon/nvidia_support.cpp
     src/daemon/host_probe.cpp
     src/daemon/init_services.cpp
     src/daemon/seccomp_filter.cpp

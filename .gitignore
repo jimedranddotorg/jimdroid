@@ -11,6 +11,7 @@ compile_commands.json
 # External reference repositories (kept locally, not committed)
 refrences/
 hardware-vendor-refrences/
+docs-refrence/
 
 # Local runtime state
 *.sock

@@ -8,6 +8,7 @@
 #include "jimdroid/host_probe.hpp"
 #include "jimdroid/image_provider.hpp"
 #include "jimdroid/nested_container.hpp"
+#include "jimdroid/nvidia_support.hpp"
 
 #include <arpa/inet.h>
 #include <cerrno>
@@ -549,6 +550,10 @@ std::string WebServer::handle_api_request(const std::string& method,
     }
     if (path == "/api/nested") {
         return NestedContainer::to_json(NestedContainer::inspect());
+    }
+    if (path == "/api/nvidia") {
+        return NvidiaSupport::to_json(NvidiaSupport::inspect(
+            HostProbe::run(), cfg_.nvidia_mode, cfg_.nvidia_native_gl));
     }
     if (path == "/api/probe") {
         return HostProbe::to_json(HostProbe::run());

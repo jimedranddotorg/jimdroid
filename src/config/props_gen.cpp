@@ -1,4 +1,5 @@
 #include "jimdroid/props_gen.hpp"
+#include "jimdroid/nvidia_support.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -54,6 +55,17 @@ PropsGenerator::PropList PropsGenerator::generate(const GlobalConfig& global,
     } else {
         set_prop(p, "ro.hardware.gralloc", "default");
         set_prop(p, "ro.hardware.egl", "swiftshader");
+    }
+
+    // Apply waydroid-nvidia properties when an NVIDIA GPU is active (and not in VM/software mode).
+    if (!force_software && (host.has_nvidia || global.nvidia_mode != "auto")) {
+        const auto nv = NvidiaSupport::inspect(host, global.nvidia_mode, global.nvidia_native_gl);
+        if (nv.selected_mode != NvidiaDriverMode::Disabled) {
+            for (const auto& [k, v] : NvidiaSupport::mode_properties(
+                     nv.selected_mode, nv.native_gl, static_cast<double>(global.refresh_rate_hz))) {
+                set_prop(p, k, v);
+            }
+        }
     }
 
     set_prop(p, "ro.hardware.camera", host.cameras.empty() ? "stub" : "v4l2");

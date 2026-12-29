@@ -39,6 +39,7 @@
 #include "jimdroid/nested_container.hpp"
 #include "jimdroid/net_manager.hpp"
 #include "jimdroid/net_proto.hpp"
+#include "jimdroid/nvidia_support.hpp"
 #include "jimdroid/ota_downloader.hpp"
 #include "jimdroid/proc.hpp"
 #include "jimdroid/props_gen.hpp"
@@ -1078,6 +1079,7 @@ int test_webui_api_actions() {
     CHECK(web.handle_api_request("GET", "/api/doctor", status).find("\"checks\":[") != std::string::npos && status == 200);
     CHECK(web.handle_api_request("GET", "/api/bridges", status).find("\"bridges\":[") != std::string::npos && status == 200);
     CHECK(web.handle_api_request("GET", "/api/nested", status).find("\"nested_ready\":") != std::string::npos && status == 200);
+    CHECK(web.handle_api_request("GET", "/api/nvidia", status).find("\"selected_mode\":") != std::string::npos && status == 200);
 
     const std::string created = web.handle_api_request(
         "POST", "/api/instances/create?id=web1&backend=compat&form_factor=wear&provider=jimdroid", status);
@@ -1094,6 +1096,57 @@ int test_webui_api_actions() {
     CHECK(status == 200 && removed.find("\"removed\":\"web1\"") != std::string::npos);
 
     fs::remove_all(tmp, ec);
+    return 0;
+}
+
+int test_nvidia_support() {
+    using namespace jimdroid;
+
+    // 1. Driver version parser matching /proc/driver/nvidia/version
+    std::string ver;
+    int branch = 0;
+    CHECK(NvidiaSupport::parse_driver_version(
+        "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  570.124.04  Release Build\n",
+        ver, branch));
+    CHECK(ver == "570.124.04" && branch == 570);
+    CHECK(!NvidiaSupport::parse_driver_version("no nvidia here\n", ver, branch));
+
+    // 2. Branch compatibility checks (470 < 535 < 550)
+    std::string reason;
+    CHECK(!NvidiaSupport::check_glibc_shim_branch(470, reason));
+    CHECK(!NvidiaSupport::check_glibc_shim_branch(535, reason));
+    CHECK(NvidiaSupport::check_glibc_shim_branch(550, reason));
+    CHECK(NvidiaSupport::check_glibc_shim_branch(615, reason));
+
+    // 3. SurfaceFlinger vsync snap window calculation
+    CHECK(NvidiaSupport::snap_window_ns(60.0) == 0);
+    CHECK(NvidiaSupport::snap_window_ns(144.0) == 0);
+    CHECK(NvidiaSupport::snap_window_ns(240.0) > 0 && NvidiaSupport::snap_window_ns(240.0) < 3'000'000);
+    CHECK(NvidiaSupport::snap_window_ns(360.0) > 0 && NvidiaSupport::snap_window_ns(360.0) < 1'500'000);
+    CHECK(NvidiaSupport::snap_window_ns(1200.0) == 0); // > 1000 Hz cap
+
+    // 4. Mode properties for all modes
+    const auto p_prolapse_angle = NvidiaSupport::mode_properties(NvidiaDriverMode::NvidiaProlapse, false, 0.0);
+    CHECK(p_prolapse_angle.size() == 3U && p_prolapse_angle[0].second == "nvidia" && p_prolapse_angle[1].second == "angle");
+
+    const auto p_prolapse_native = NvidiaSupport::mode_properties(NvidiaDriverMode::NvidiaProlapse, true, 240.0);
+    CHECK(p_prolapse_native.size() == 4U && p_prolapse_native[1].second == "nvrm");
+    CHECK(p_prolapse_native[3].first == "debug.sf.snap_to_same_vsync_within_ns");
+
+    const auto p_shim = NvidiaSupport::mode_properties(NvidiaDriverMode::GlibcShim, true, 0.0);
+    CHECK(p_shim[1].second == "nvnative");
+
+    const auto p_venus = NvidiaSupport::mode_properties(NvidiaDriverMode::Venus, true, 0.0);
+    CHECK(p_venus[0].second == "virtio" && p_venus[3].second == "/dev/venus/venus.sock");
+
+    const auto p_sw = NvidiaSupport::mode_properties(NvidiaDriverMode::Software, false, 240.0);
+    CHECK(p_sw.size() == 2U && p_sw[1].second == "swiftshader");
+
+    // 5. Render node lookup strictly by PCI 0x10de flag
+    HostProbeReport h;
+    h.gpus.push_back({.render_node = "/dev/dri/renderD128", .vendor_id = "0x8086", .device_id = "0x1", .vendor_name = "intel", .is_nvidia = false});
+    h.gpus.push_back({.render_node = "/dev/dri/renderD129", .vendor_id = "0x10de", .device_id = "0x2", .vendor_name = "nvidia", .is_nvidia = true});
+    CHECK(NvidiaSupport::find_render_node(h) == "/dev/dri/renderD129");
     return 0;
 }
 
@@ -1120,6 +1173,7 @@ int main() {
     if (test_dhcp_registrar_boot_compat_and_clipboard() != 0) return 1;
     if (test_snapshots_wifi_nested_ratelimit_and_sm() != 0) return 1;
     if (test_webui_api_actions() != 0) return 1;
+    if (test_nvidia_support() != 0) return 1;
     if (test_control_server_unix_roundtrip() != 0) return 1;
     std::cout << "All tests passed (" << g_passed << " checks)\n";
     return 0;

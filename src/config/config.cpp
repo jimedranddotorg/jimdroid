@@ -139,6 +139,9 @@ bool ConfigStore::load_global(const std::string& path, GlobalConfig& out, std::s
         else if (key == "adb_expose_lan") out.adb_expose_lan = parse_bool(val, out.adb_expose_lan);
         else if (key == "overlayfs") out.overlayfs = parse_bool(val, out.overlayfs);
         else if (key == "gpu_mode") out.gpu_mode = val;
+        else if (key == "nvidia_mode") out.nvidia_mode = val;
+        else if (key == "nvidia_native_gl") out.nvidia_native_gl = parse_bool(val, out.nvidia_native_gl);
+        else if (key == "refresh_rate_hz") (void)parse_u32(val, out.refresh_rate_hz);
         else if (key == "wifi_mode") out.wifi_mode = val;
         else if (key == "web_port") (void)parse_u16(val, out.web_port);
         else if (key == "web_bind") out.web_bind = val;
@@ -176,6 +179,9 @@ bool ConfigStore::save_global(const std::string& path, const GlobalConfig& cfg, 
         << "adb_expose_lan = " << (cfg.adb_expose_lan ? "true" : "false") << '\n'
         << "overlayfs = " << (cfg.overlayfs ? "true" : "false") << '\n'
         << "gpu_mode = " << cfg.gpu_mode << '\n'
+        << "nvidia_mode = " << cfg.nvidia_mode << '\n'
+        << "nvidia_native_gl = " << (cfg.nvidia_native_gl ? "true" : "false") << '\n'
+        << "refresh_rate_hz = " << cfg.refresh_rate_hz << '\n'
         << "wifi_mode = " << cfg.wifi_mode << '\n'
         << "web_port = " << cfg.web_port << '\n'
         << "web_bind = " << cfg.web_bind << '\n';

@@ -3,6 +3,7 @@
 #include "jimdroid/binder_allocator.hpp"
 #include "jimdroid/docker_coexist.hpp"
 #include "jimdroid/host_probe.hpp"
+#include "jimdroid/nvidia_support.hpp"
 #include "jimdroid/proc.hpp"
 
 #include <sstream>
@@ -102,7 +103,15 @@ DoctorReport Doctor::run(const GlobalConfig& cfg) {
     } else if (host.gpus.empty()) {
         add_check(r, "gpu", CheckLevel::Warn, "no /dev/dri/renderD* node; software rendering fallback");
     } else if (host.has_nvidia) {
-        add_check(r, "gpu", CheckLevel::Warn, "NVIDIA GPU detected; verify render node / software fallback if needed");
+        const auto nv = NvidiaSupport::inspect(host, cfg.nvidia_mode, cfg.nvidia_native_gl);
+        const bool ok_nv = (nv.selected_mode == NvidiaDriverMode::NvidiaProlapse ||
+                            nv.selected_mode == NvidiaDriverMode::GlibcShim) &&
+                           nv.drm_modeset_enabled;
+        add_check(r, "gpu.nvidia", ok_nv ? CheckLevel::Ok : CheckLevel::Warn,
+                  "mode=" + std::string(NvidiaSupport::to_string(nv.selected_mode)) +
+                      (nv.driver_version.empty() ? "" : (" driver=" + nv.driver_version)) +
+                      (nv.drm_modeset_enabled ? " modeset=1" : " modeset=0"),
+                  nv.drm_modeset_enabled ? "" : "Enable nvidia-drm.modeset=1 or use software rendering");
     } else {
         add_check(r, "gpu", CheckLevel::Ok, std::to_string(host.gpus.size()) + " render node(s) (hardware GLES/Vulkan)");
     }

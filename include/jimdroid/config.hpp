@@ -30,6 +30,9 @@ struct GlobalConfig {
     bool adb_expose_lan = false;
     bool overlayfs = true;
     std::string gpu_mode = "auto"; // auto | hardware | software
+    std::string nvidia_mode = "auto"; // auto | nvidia-prolapse | glibc-shim | venus | software | disabled
+    bool nvidia_native_gl = false;    // false = ANGLE (default), true = nvrm / nvnative
+    std::uint32_t refresh_rate_hz = 0; // 0 = auto, >166.7 triggers SurfaceFlinger snap window tuning
     std::string wifi_mode = "ethernet"; // ethernet | wlan-bridge
     std::uint16_t web_port = 7780;
     std::string web_bind = "127.0.0.1";

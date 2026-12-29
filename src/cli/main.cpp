@@ -25,6 +25,7 @@
 #include "jimdroid/nested_container.hpp"
 #include "jimdroid/net_manager.hpp"
 #include "jimdroid/notification_bridge.hpp"
+#include "jimdroid/nvidia_support.hpp"
 #include "jimdroid/props_gen.hpp"
 #include "jimdroid/rootfs_mount.hpp"
 #include "jimdroid/session_manager.hpp"
@@ -90,6 +91,8 @@ void print_usage() {
               << "  snapshot <create|restore|list|rm|clone> ...    OverlayFS snapshot & clone manager\n"
               << "  wifi-plan <netns_pid> [wlan] [--mandatory]     Wi-Fi / mac80211_hwsim namespace plan\n"
               << "  nested-check [--json]                          Check nested container readiness (binder/minder)\n"
+              << "  nvidia [--json] [--mode <m>] [--native-gl] [--refresh <hz>]\n"
+              << "                                                 Inspect NVIDIA mode (prolapse/glibc-shim/venus)\n"
               << "  clipboard <get|set> [text]                     Host Wayland/X11 clipboard bridge\n"
               << "  notify <summary> <body>                        Send desktop notification via D-Bus\n"
               << "  session <start|stop> | prop <get|set> | show-full-ui  Waydroid-compatible aliases\n"
@@ -458,6 +461,41 @@ int main(int argc, char** argv) {
             std::cout << NestedContainer::format_text(rep);
         }
         return rep.nested_ready ? 0 : 1;
+    }
+
+    if (cmd == "nvidia") {
+        std::string mode = gcfg.nvidia_mode;
+        bool native_gl = gcfg.nvidia_native_gl;
+        bool want_json = false;
+        double refresh_hz = static_cast<double>(gcfg.refresh_rate_hz);
+        for (int i = 2; i < argc; ++i) {
+            const std::string_view a = argv[i];
+            if (a == "--json") want_json = true;
+            else if (a == "--native-gl") native_gl = true;
+            else if (a == "--mode" && i + 1 < argc) mode = argv[++i];
+            else if (a == "--refresh" && i + 1 < argc) {
+                std::uint16_t hz = 0;
+                if (!parse_port_arg(argv[++i], hz)) {
+                    std::cerr << "Invalid --refresh value\n";
+                    return 1;
+                }
+                refresh_hz = static_cast<double>(hz);
+            }
+        }
+        const auto st = NvidiaSupport::inspect(HostProbe::run(), mode, native_gl);
+        if (want_json) {
+            std::cout << NvidiaSupport::to_json(st) << '\n';
+        } else {
+            std::cout << NvidiaSupport::format_text(st);
+            const auto props = NvidiaSupport::mode_properties(st.selected_mode, st.native_gl, refresh_hz);
+            if (!props.empty()) {
+                std::cout << "  Properties:\n";
+                for (const auto& [k, v] : props) {
+                    std::cout << "    " << k << '=' << v << '\n';
+                }
+            }
+        }
+        return 0;
     }
 
     if (cmd == "wifi-plan") {

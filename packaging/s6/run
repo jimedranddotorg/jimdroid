@@ -1,0 +1,3 @@
+#!/bin/execlineb -P
+foreground { mkdir -p /run/jimdroid }
+/usr/bin/jimdroidd --socket /run/jimdroid/control.sock

@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+name="jimdroidd"
+description="Jimdroid Android Runtime Daemon"
+command="/usr/bin/jimdroidd"
+command_args="--socket /run/jimdroid/control.sock"
+command_background="yes"
+pidfile="/run/jimdroidd.pid"
+
+depend() {
+    need net
+    after docker
+}
+
+start_pre() {
+    checkpath --directory --mode 0755 /run/jimdroid
+}

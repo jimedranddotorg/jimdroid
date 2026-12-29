@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.jimdroid.Container
+Exec=/usr/bin/jimdroidd --socket /run/jimdroid/control.sock
+User=root
+SystemdService=jimdroidd.service

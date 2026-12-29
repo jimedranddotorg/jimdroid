@@ -1,0 +1,26 @@
+# Build outputs
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+
+# External reference repositories (kept locally, not committed)
+refrences/
+hardware-vendor-refrences/
+
+# Local runtime state
+*.sock
+*.pid
+*.log
+leases.conf
+
+# Editor / OS junk
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /run/jimdroid
+exec /usr/bin/jimdroidd --socket /run/jimdroid/control.sock 2>&1

@@ -1,6 +1,6 @@
 # Jimdroid
 
-Jimdroid is a clean-room C++20/23 Android runtime for GNU/Linux. It started from a simple frustration: running Android on Linux shouldn't force you to choose between a proprietary cloud product, a heavy AVD virtual machine, or a container setup that breaks Docker the moment you start it.
+Jimdroid is a clean-room Android container runtime that runs on GNU/Linux. It started from a simple frustration: running Android on Linux shouldn't force you to choose between a proprietary cloud product, a heavy AVD virtual machine, or a container setup that breaks Docker the moment you start it. Also, it's Jim's solution to run Android subsystems on GNU/Linux.
 
 Under the hood, Jimdroid pulls together ideas from Waydroid, lapis, droidloom, waydroid-nvidia, waydroid-helper, Waydroid-Remote-Web, Android Translation Layer, and WineDroid into one CMake codebase licensed under **GPL-2.0-or-later**.
 

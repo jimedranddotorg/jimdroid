@@ -1,15 +1,35 @@
 # Custom Images & UAS Bundles
 
+Jimdroid supports multiple Android image sources behind a single provider interface, so you aren't locked into one upstream channel.
+
 ## Supported Providers
-- `waydroid` — official OTA channels (`https://ota.waydro.id/system` & `/vendor`)
-- `lapis` — reuses Waydroid OTA channels
-- `droidloom` — local import (no live OTA channel yet)
-- `jimdroid` — local import / future `jimedranddotorg/uas` releases
-- `local-custom` — user-supplied `system.img` + `vendor.img`
+
+Check live status straight from the CLI:
+
+```bash
+jimdroid providers
+```
+
+| Provider | Live OTA Today? | Details |
+|----------|----------------|---------|
+| `waydroid` | Yes | Official Waydroid channels (`https://ota.waydro.id/system` and `https://ota.waydro.id/vendor`) |
+| `lapis` | Yes | Reuses the Waydroid OTA channels (verified against `lapis-0.7.0`) |
+| `droidloom` | No (local/future) | Local import only until an official OTA channel exists |
+| `jimdroid` | No (local/future) | Local import today; future releases from `jimedranddotorg/uas` |
+| `local-custom` | No (local only) | Any user-supplied `system.img` and `vendor.img` |
+
+To initialize config for a provider:
+
+```bash
+jimdroid init --provider waydroid
+```
 
 ## Unified Manifest (`jimdroid-image.toml`)
-Produced by `uas-build --emit-manifest`:
+
+Custom bundles and **Universal Android Subsystem (`jimedranddotorg/uas`)** builds describe themselves with a simple `jimdroid-image.toml` file:
+
 ```toml
+# Unified Jimdroid / UAS image manifest
 [image]
 provider = "jimdroid"
 api_level = 34
@@ -19,12 +39,37 @@ form_factor = "pc"
 version = "api34-261229-7141be"
 system_img = "system.img"
 vendor_img = "vendor.img"
+system_sha256 = ""
+vendor_sha256 = ""
 binder_mode = "auto"
 ```
 
-## Verification & Mount Planning
+Jimdroid validates that `api_level >= 20` (Android 4.4 KitKat and newer). You can generate one directly from the UAS repo:
+
+```bash
+/path/to/uas/scripts/uas-build --api 34 --flavor vanilla-foss --target pc --arch x86_64 --emit-manifest --out out
+```
+
+## Verifying, Mounting & Planning a Boot
+
+Before booting a pair of images, you can verify their SHA-256 checksums and preview every mount and config step without needing root:
+
 ```bash
 jimdroid verify-image system.img vendor.img
 jimdroid mount-plan demo system.img vendor.img
 jimdroid boot-plan demo system.img vendor.img
 ```
+
+Jimdroid supports both **OverlayFS** (default, keeps base images read-only and enables instant snapshots) and plain **loop-mounted** layouts (`overlayfs = false` in `jimdroid.conf`).
+
+## ARM Translation Extras (`libndk` / `libhoudini`)
+
+Need to run ARM-only APKs on an `x86_64` host? Inspect the built-in catalog and generated properties:
+
+```bash
+jimdroid extras
+jimdroid extras libndk
+jimdroid extras libhoudini
+```
+
+In general, `libndk` tends to perform well on AMD CPUs, while `libhoudini` often covers a broader set of older games and apps.

@@ -1,0 +1,29 @@
+# Maintainer: Jimdroid Maintainers <dev@jimedrand.org>
+pkgname=jimdroid
+pkgver=261229.000000
+pkgrel=0
+pkgdesc="C++20/23 Android runtime for GNU/Linux (LXC, compat, Minder/binderfs)"
+url="https://github.com/jimedranddotorg/jimdroid"
+arch="x86_64 aarch64"
+license="GPL-2.0-or-later"
+depends="lxc"
+makedepends="cmake g++ pkgconf dbus-dev"
+source="jimdroid-$pkgver.tar.gz::https://github.com/jimedranddotorg/jimdroid/archive/refs/heads/main.tar.gz"
+builddir="$srcdir/jimdroid-main"
+
+build() {
+	cmake -B build -DCMAKE_BUILD_TYPE=Release \
+		-DJIMDROID_ENABLE_GTK=OFF \
+		-DJIMDROID_ENABLE_QT=OFF \
+		-DJIMDROID_ENABLE_WEBUI=ON \
+		-DJIMDROID_BUILD_TESTS=ON
+	cmake --build build -j"$(nproc)"
+}
+
+check() {
+	ctest --test-dir build --output-on-failure
+}
+
+package() {
+	make install BUILD_DIR=build PREFIX=/usr DESTDIR="$pkgdir"
+}

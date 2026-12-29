@@ -1,0 +1,19 @@
+# Template file for 'jimdroid' (Void Linux xbps-src)
+pkgname=jimdroid
+version=261229.000000
+revision=1
+build_style=cmake
+configure_args="-DJIMDROID_ENABLE_GTK=OFF -DJIMDROID_ENABLE_QT=OFF -DJIMDROID_ENABLE_WEBUI=ON -DJIMDROID_BUILD_TESTS=ON"
+hostmakedepends="pkg-config"
+makedepends="dbus-devel"
+depends="lxc"
+short_desc="C++20/23 Android runtime for GNU/Linux"
+maintainer="Jimdroid Maintainers <dev@jimedrand.org>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/jimedranddotorg/jimdroid"
+distfiles="https://github.com/jimedranddotorg/jimdroid/archive/refs/heads/main.tar.gz"
+checksum=SKIP
+
+do_install() {
+	make install BUILD_DIR=build PREFIX=/usr DESTDIR="${DESTDIR}"
+}

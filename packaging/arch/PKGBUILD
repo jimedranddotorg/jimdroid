@@ -1,0 +1,47 @@
+# Maintainer: Jimdroid Maintainers <dev@jimedrand.org>
+pkgname=jimdroid-git
+pkgver=261229.000000
+pkgrel=1
+pkgdesc="C++20/23 Android runtime for GNU/Linux (LXC, systemd-nspawn, compat, Minder/binderfs)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jimedranddotorg/jimdroid"
+license=('GPL-2.0-or-later')
+depends=('glibc' 'gcc-libs' 'dbus')
+makedepends=('git' 'cmake' 'pkgconf')
+optdepends=(
+    'lxc: LXC container backend'
+    'nftables: Docker/LXC firewall coexistence'
+    'android-tools: ADB bridge client'
+    'gtk4: native GNOME GUI (build with -DJIMDROID_ENABLE_GTK=ON)'
+    'libadwaita: native GNOME GUI'
+    'qt6-base: native KDE GUI (build with -DJIMDROID_ENABLE_QT=ON)'
+)
+provides=('jimdroid')
+conflicts=('jimdroid')
+source=("git+https://github.com/jimedranddotorg/jimdroid.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/jimdroid"
+    printf "%s.%s" "$(date -u +%y%m%d)" "$(git rev-parse --short=6 HEAD)"
+}
+
+build() {
+    cd "$srcdir/jimdroid"
+    cmake -B build -DCMAKE_BUILD_TYPE=Release \
+        -DJIMDROID_ENABLE_GTK=OFF \
+        -DJIMDROID_ENABLE_QT=OFF \
+        -DJIMDROID_ENABLE_WEBUI=ON \
+        -DJIMDROID_BUILD_TESTS=ON
+    cmake --build build -j"$(nproc)"
+}
+
+check() {
+    cd "$srcdir/jimdroid"
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    cd "$srcdir/jimdroid"
+    make install BUILD_DIR=build PREFIX=/usr DESTDIR="$pkgdir"
+}

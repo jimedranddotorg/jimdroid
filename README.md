@@ -48,6 +48,21 @@ Then check what your host supports:
 ./build/jimdroid nvidia
 ```
 
+## Makefile & Packaging
+
+Prefer `make` over typing CMake flags? A root [Makefile](Makefile) wraps builds, tests, installs, and native distro packaging (no Flatpak or AppImage):
+
+```bash
+make help
+make headless          # daemon, CLI, TUI, WebUI
+make gui               # adds GTK4/libadwaita + Qt6 GUIs
+make test              # runs ctest
+make install           # respects PREFIX=/usr and DESTDIR
+make pkg-run           # builds self-extracting .run installer
+```
+
+Packaging recipes live under [packaging/](packaging/README.md): **RPM** (universal, Fedora, openSUSE), **DEB** (Debian/Ubuntu), **Arch** (`PKGBUILD`), **Nix** (`flake.nix`), **Void** (`xbps-src`), **Alpine** (`APKBUILD`), **Gentoo** (`.ebuild`), and the self-extracting **`.run`** installer.
+
 For full walkthroughs, see [docs/Home.md](docs/Home.md) and [docs/Install.md](docs/Install.md).
 
 ## Current Status (Honest Snapshot)

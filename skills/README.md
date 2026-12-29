@@ -1,6 +1,6 @@
 # Jimdroid Skills (`skills.sh`)
 
-This directory contains **110** dedicated AgentSkills formatted for [skills.sh](https://skills.sh) (`skills/<name>/SKILL.md`).
+This directory contains **111** dedicated AgentSkills formatted for [skills.sh](https://skills.sh) (`skills/<name>/SKILL.md`).
 
 ## Install
 
@@ -200,11 +200,12 @@ npx skills add jimedranddotorg/jimdroid
 | [jimdroid-pkg-run](jimdroid-pkg-run/SKILL.md) | Build and test the self-extracting generic Linux .run installer. |
 | [jimdroid-pkg-void](jimdroid-pkg-void/SKILL.md) | Prepare or maintain the Void Linux xbps-src template. |
 
-## Quality & Policy (1)
+## Quality & Policy (2)
 
 | Skill | Description |
 |-------|-------------|
 | [jimdroid-lmp-review](jimdroid-lmp-review/SKILL.md) | Apply Little Meat Proxy (LMP) and zero-slop review checks to Jimdroid changes. |
+| [jims-rolling-release](jims-rolling-release/SKILL.md) | Adopt Jim's Rolling Release Policy (yymmdd-<6commitcode> UTC date + short Git hash) for any software project, build system, CI pipeline, or package recipe. |
 
 ## Runtime Backends (7)
 
